@@ -37,6 +37,7 @@ include(GoogleTest)
 # orbitkv_test(name source...) builds one GoogleTest binary and registers its cases.
 function(orbitkv_test name)
   add_executable(${name} ${ARGN})
+  target_include_directories(${name} PRIVATE src)
   target_link_libraries(${name} PRIVATE orbitkv_warnings GTest::gtest_main)
   # GCC 13 on Linux enables this ASan check by default, and it makes the simulator about 100
   # times slower. All other ASan checks stay on.
@@ -45,3 +46,4 @@ function(orbitkv_test name)
 endfunction()
 
 orbitkv_test(smoke_test tests/smoke_test.cpp)
+orbitkv_test(core_test tests/core_test.cpp)
