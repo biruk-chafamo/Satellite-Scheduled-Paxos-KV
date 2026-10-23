@@ -23,7 +23,8 @@ add_library(orbitkv_warnings INTERFACE)
 target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 
 add_library(orbitkv STATIC
-  src/sim/event_loop.cpp)
+  src/sim/event_loop.cpp
+  src/sim/network.cpp)
 target_include_directories(orbitkv PUBLIC src)
 target_link_libraries(orbitkv PRIVATE orbitkv_warnings)
 
@@ -52,3 +53,4 @@ endfunction()
 orbitkv_test(smoke_test tests/smoke_test.cpp)
 orbitkv_test(core_test tests/core_test.cpp)
 orbitkv_test(event_loop_test tests/event_loop_test.cpp)
+orbitkv_test(network_test tests/network_test.cpp)
