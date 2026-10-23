@@ -23,6 +23,8 @@ add_library(orbitkv_warnings INTERFACE)
 target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 
 add_library(orbitkv STATIC
+  src/schedule/parser.cpp
+  src/schedule/schedule.cpp
   src/sim/event_loop.cpp
   src/sim/network.cpp)
 target_include_directories(orbitkv PUBLIC src)
@@ -44,6 +46,7 @@ include(GoogleTest)
 function(orbitkv_test name)
   add_executable(${name} ${ARGN})
   target_link_libraries(${name} PRIVATE orbitkv orbitkv_warnings GTest::gtest_main)
+  target_compile_definitions(${name} PRIVATE ORBITKV_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   # GCC 13 on Linux enables this ASan check by default, and it makes the simulator about 100
   # times slower. All other ASan checks stay on.
   gtest_discover_tests(${name} DISCOVERY_TIMEOUT 60
@@ -54,3 +57,4 @@ orbitkv_test(smoke_test tests/smoke_test.cpp)
 orbitkv_test(core_test tests/core_test.cpp)
 orbitkv_test(event_loop_test tests/event_loop_test.cpp)
 orbitkv_test(network_test tests/network_test.cpp)
+orbitkv_test(schedule_test tests/schedule_test.cpp)
