@@ -26,6 +26,7 @@ add_library(orbitkv STATIC
   src/schedule/parser.cpp
   src/schedule/schedule.cpp
   src/sim/event_loop.cpp
+  src/sim/faults.cpp
   src/sim/network.cpp)
 target_include_directories(orbitkv PUBLIC src)
 target_link_libraries(orbitkv PRIVATE orbitkv_warnings)
@@ -58,3 +59,4 @@ orbitkv_test(core_test tests/core_test.cpp)
 orbitkv_test(event_loop_test tests/event_loop_test.cpp)
 orbitkv_test(network_test tests/network_test.cpp)
 orbitkv_test(schedule_test tests/schedule_test.cpp)
+orbitkv_test(faults_test tests/faults_test.cpp)
