@@ -24,6 +24,7 @@ target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 
 add_library(orbitkv STATIC
   src/paxos/acceptor.cpp
+  src/paxos/proposer.cpp
   src/paxos/quorum.cpp
   src/schedule/parser.cpp
   src/schedule/schedule.cpp
@@ -48,6 +49,7 @@ include(GoogleTest)
 # orbitkv_test(name source...) builds one GoogleTest binary and registers its cases.
 function(orbitkv_test name)
   add_executable(${name} ${ARGN})
+  target_include_directories(${name} PRIVATE tests)
   target_link_libraries(${name} PRIVATE orbitkv orbitkv_warnings GTest::gtest_main)
   target_compile_definitions(${name} PRIVATE ORBITKV_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   # GCC 13 on Linux enables this ASan check by default, and it makes the simulator about 100
@@ -64,3 +66,4 @@ orbitkv_test(schedule_test tests/schedule_test.cpp)
 orbitkv_test(faults_test tests/faults_test.cpp)
 orbitkv_test(quorum_test tests/quorum_test.cpp)
 orbitkv_test(acceptor_test tests/acceptor_test.cpp)
+orbitkv_test(proposer_test tests/proposer_test.cpp)
