@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "paxos/acceptor.h"
+#include "paxos/learner.h"
 #include "paxos/proposer.h"
 #include "paxos/quorum.h"
 #include "sim/event_loop.h"
@@ -13,8 +14,8 @@
 
 namespace orbitkv {
 
-// Five bare Paxos nodes: acceptors that keep their state across crashes, plus whatever
-// proposers a test starts on them.
+// Five bare Paxos nodes: acceptors and learners that keep their state across crashes, plus
+// whatever proposers a test starts on them.
 class PaxosHarness {
  public:
   struct Decision {
@@ -36,7 +37,11 @@ class PaxosHarness {
         id, slot, window, std::move(op), policy_, loop, nodes_[id].attempts,
         Proposer::Callbacks{
             .send = [this, id](NodeId to, const Message& m) { net.send(id, to, m); },
-            .onDecided = [this, id, slot](const Op& d) { decisions.push_back({id, slot, d}); },
+            .onDecided =
+                [this, id, slot](const Op& d) {
+                  decisions.push_back({id, slot, d});
+                  nodes_[id].learner->record(slot, d);
+                },
             .mayRetry = {},
             .onAbandoned = {}});
     nodes_[id].proposers.push_back(proposer);
@@ -48,6 +53,7 @@ class PaxosHarness {
     net.crash(id);
     nodes_[id].proposers.clear();
     nodes_[id].acceptor.reset();
+    nodes_[id].learner.reset();
   }
 
   void restart(NodeId id) {
@@ -55,6 +61,8 @@ class PaxosHarness {
     net.restart(id);
     boot(id);
   }
+
+  const DecidedLog& log(NodeId id) const { return nodes_[id].log; }
 
   EventLoop loop;
   Network net;
@@ -65,14 +73,20 @@ class PaxosHarness {
     // Survives a crash.
     AcceptorState disk;
     ProposerState attempts;
+    DecidedLog log;
     // Lost in a crash.
     std::unique_ptr<Acceptor> acceptor;
+    std::unique_ptr<Learner> learner;
     std::vector<std::shared_ptr<Proposer>> proposers;
   };
 
   void boot(NodeId id) {
-    nodes_[id].acceptor = std::make_unique<Acceptor>(nodes_[id].disk);
+    Node& node = nodes_[id];
+    node.acceptor = std::make_unique<Acceptor>(node.disk);
+    node.learner = std::make_unique<Learner>(
+        id, node.log, loop, [this, id](NodeId to, const Message& m) { net.send(id, to, m); });
     net.attach(id, [this, id](NodeId from, const Message& m) { receive(id, from, m); });
+    node.learner->start();
   }
 
   void receive(NodeId id, NodeId from, const Message& message) {
@@ -81,6 +95,10 @@ class PaxosHarness {
       net.send(id, from, node.acceptor->onPrepare(*prepare));
     } else if (const auto* accept = std::get_if<Accept>(&message)) {
       net.send(id, from, node.acceptor->onAccept(*accept));
+    } else if (const auto* decided = std::get_if<Decided>(&message)) {
+      node.learner->record(decided->slot, decided->op);
+    } else if (const auto* catchUp = std::get_if<CatchUp>(&message)) {
+      node.learner->onCatchUp(from, *catchUp);
     } else {
       const auto proposers = node.proposers;
       for (const auto& proposer : proposers) proposer->onMessage(from, message);

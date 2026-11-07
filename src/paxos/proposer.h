@@ -39,7 +39,8 @@ class Proposer : public std::enable_shared_from_this<Proposer> {
  public:
   struct Callbacks {
     std::function<void(NodeId to, const Message&)> send;
-    // The op decided for the slot, which may not be the one proposed. Called at most once.
+    // The op decided for the slot, which may not be the one proposed. Called at most once,
+    // after the other nodes have been sent Decided.
     std::function<void(const Op&)> onDecided;
     // Asked before each retry; returning false abandons the slot. Optional.
     std::function<bool()> mayRetry;

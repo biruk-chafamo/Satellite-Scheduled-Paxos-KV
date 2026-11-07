@@ -98,6 +98,9 @@ void Proposer::onAccepted(NodeId from) {
   replied_.add(from);
   if (!policy_.isAcceptQuorum(ballot_, replied_)) return;
   enter(Phase::kDone);
+  for (NodeId to = 0; to < kNumNodes; ++to) {
+    if (to != self_) callbacks_.send(to, Decided{slot_, chosen_});
+  }
   callbacks_.onDecided(chosen_);
 }
 
