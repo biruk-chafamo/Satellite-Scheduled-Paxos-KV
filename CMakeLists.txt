@@ -23,6 +23,7 @@ add_library(orbitkv_warnings INTERFACE)
 target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 
 add_library(orbitkv STATIC
+  src/kv/state_machine.cpp
   src/paxos/acceptor.cpp
   src/paxos/learner.cpp
   src/paxos/proposer.cpp
@@ -70,3 +71,4 @@ orbitkv_test(acceptor_test tests/acceptor_test.cpp)
 orbitkv_test(proposer_test tests/proposer_test.cpp)
 orbitkv_test(learner_test tests/learner_test.cpp)
 orbitkv_test(paxos_agreement_test tests/randomized/paxos_agreement_test.cpp)
+orbitkv_test(state_machine_test tests/state_machine_test.cpp)
