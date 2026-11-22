@@ -29,7 +29,7 @@ TEST(NodeSet, BasicOperations) {
 }
 
 TEST(MajorityPolicy, PredicatesOnEverySubset) {
-  const MajorityPolicy policy;
+  const MajorityPolicy policy(Schedule::ring(12, 100));
   for (std::uint32_t bits = 0; bits < kNumNodeSets; ++bits) {
     const NodeSet set = NodeSet::fromBits(bits);
     const bool expected = membersCountedByHand(bits) >= 3;
@@ -40,8 +40,27 @@ TEST(MajorityPolicy, PredicatesOnEverySubset) {
   }
 }
 
-TEST(MajorityPolicy, AsksEveryoneAndRotatesProposers) {
-  const MajorityPolicy policy;
+TEST(QuorumPolicy, ProposerIsTheScheduledOwner) {
+  const MajorityPolicy policy(Schedule::parse("window 3 0 10\nwindow 3 10 20\nwindow 1 20 30\n"));
+  EXPECT_EQ(policy.proposer({0, 0}), 3);
+  EXPECT_EQ(policy.proposer({1, 4}), 3);
+  EXPECT_EQ(policy.proposer({2, 0}), 1);
+  EXPECT_EQ(policy.numWindows(), 3);
+}
+
+TEST(StaticFlexiblePolicy, PredicatesOnEverySubset) {
+  const StaticFlexiblePolicy policy(Schedule::ring(12, 100));
+  for (std::uint32_t bits = 0; bits < kNumNodeSets; ++bits) {
+    const NodeSet set = NodeSet::fromBits(bits);
+    const int size = membersCountedByHand(bits);
+    EXPECT_EQ(policy.isPrepareQuorum({3, 0}, set), size >= 4) << set;
+    EXPECT_EQ(policy.isAcceptQuorum({3, 0}, set), size >= 2) << set;
+  }
+  EXPECT_EQ(policy.acceptTargets({3, 0}), NodeSet::all());
+}
+
+TEST(MajorityPolicy, AsksEveryoneAndRotatesWithTheRing) {
+  const MajorityPolicy policy(Schedule::ring(12, 100));
   EXPECT_EQ(policy.acceptTargets({3, 0}), NodeSet::all());
   for (WindowId w = 0; w < 12; ++w) {
     EXPECT_EQ(policy.proposer({w, 0}), w % 5);

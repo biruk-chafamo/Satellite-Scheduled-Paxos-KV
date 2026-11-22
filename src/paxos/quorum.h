@@ -5,8 +5,10 @@
 #include <initializer_list>
 #include <ostream>
 #include <string>
+#include <vector>
 
 #include "core/types.h"
+#include "schedule/schedule.h"
 
 namespace orbitkv {
 
@@ -48,6 +50,7 @@ std::ostream& operator<<(std::ostream& os, NodeSet set);
 // replicas agree on them whatever their clocks say.
 class QuorumPolicy {
  public:
+  explicit QuorumPolicy(const Schedule& schedule);
   virtual ~QuorumPolicy() = default;
 
   virtual std::string name() const = 0;
@@ -55,20 +58,33 @@ class QuorumPolicy {
   virtual bool isAcceptQuorum(Ballot ballot, NodeSet accepted) const = 0;
   // Who is asked to accept. Prepare always goes to every node.
   virtual NodeSet acceptTargets(Ballot ballot) const = 0;
-  // The only node allowed to use this ballot, which keeps ballots unique.
-  virtual NodeId proposer(Ballot ballot) const = 0;
+  // The owner of the ballot's window, and the only node allowed to use the ballot. This is what
+  // keeps ballots unique.
+  NodeId proposer(Ballot ballot) const { return owners_.at(ballot.window); }
+  WindowId numWindows() const { return static_cast<WindowId>(owners_.size()); }
+
+ private:
+  std::vector<NodeId> owners_;
 };
 
 // Classic Paxos: any three of five for both phases.
 class MajorityPolicy : public QuorumPolicy {
  public:
+  using QuorumPolicy::QuorumPolicy;
   std::string name() const override { return "majority"; }
   bool isPrepareQuorum(Ballot, NodeSet promised) const override;
   bool isAcceptQuorum(Ballot, NodeSet accepted) const override;
   NodeSet acceptTargets(Ballot) const override { return NodeSet::all(); }
-  NodeId proposer(Ballot ballot) const override {
-    return static_cast<NodeId>(ballot.window % kNumNodes);
-  }
+};
+
+// Flexible Paxos with fixed sizes: any four for prepare meet any two for accept.
+class StaticFlexiblePolicy : public QuorumPolicy {
+ public:
+  using QuorumPolicy::QuorumPolicy;
+  std::string name() const override { return "flexible"; }
+  bool isPrepareQuorum(Ballot, NodeSet promised) const override { return promised.size() >= 4; }
+  bool isAcceptQuorum(Ballot, NodeSet accepted) const override { return accepted.size() >= 2; }
+  NodeSet acceptTargets(Ballot) const override { return NodeSet::all(); }
 };
 
 }  // namespace orbitkv

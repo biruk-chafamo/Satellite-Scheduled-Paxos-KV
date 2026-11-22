@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <functional>
 #include <memory>
 #include <set>
 #include <string>
@@ -9,6 +8,7 @@
 #include "check/agreement.h"
 #include "paxos/quorum.h"
 #include "paxos_harness.h"
+#include "policies.h"
 #include "sim/random.h"
 
 namespace orbitkv {
@@ -77,20 +77,11 @@ RunResult runChaos(const QuorumPolicy& policy, std::uint64_t seed) {
   return result;
 }
 
-struct NamedPolicy {
-  const char* name;
-  std::function<std::unique_ptr<QuorumPolicy>()> make;
-};
-
-void PrintTo(const NamedPolicy& policy, std::ostream* os) {
-  *os << policy.name;
-}
-
 class PaxosAgreement : public ::testing::TestWithParam<std::tuple<NamedPolicy, int>> {};
 
 TEST_P(PaxosAgreement, AtMostOneProposedOpPerSlot) {
   const auto& [named, shard] = GetParam();
-  const std::unique_ptr<QuorumPolicy> policy = named.make();
+  const auto policy = named.make(Schedule::ring(kWindows + 1, 1000));
   for (int i = 0; i < kSeedsPerShard; ++i) {
     const auto seed = static_cast<std::uint64_t>(shard * kSeedsPerShard + i);
     SCOPED_TRACE("policy " + policy->name() + " failing seed " + std::to_string(seed));
@@ -107,12 +98,9 @@ TEST_P(PaxosAgreement, AtMostOneProposedOpPerSlot) {
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, PaxosAgreement,
-                         ::testing::Combine(::testing::Values(NamedPolicy{
-                                                "Majority",
-                                                [] { return std::make_unique<MajorityPolicy>(); }}),
-                                            ::testing::Range(0, kShards)),
+                         ::testing::Combine(safePolicies(), ::testing::Range(0, kShards)),
                          [](const auto& info) {
-                           return std::string(std::get<0>(info.param).name) + "_" +
+                           return std::get<0>(info.param).name + "_" +
                                   std::to_string(std::get<1>(info.param));
                          });
 

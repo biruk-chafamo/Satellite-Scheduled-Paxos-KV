@@ -43,7 +43,9 @@ class PaxosHarness {
                   nodes_[id].learner->record(slot, d);
                 },
             .mayRetry = {},
-            .onAbandoned = {}});
+            .onAbandoned = {}},
+        // Two hops is the farthest any node is; a shorter timeout could never hear from everyone.
+        ProposerConfig{.phaseTimeout = 2 * net.delay(0, 2) + 20, .maxBackoff = 30});
     nodes_[id].proposers.push_back(proposer);
     proposer->start();
     return proposer;

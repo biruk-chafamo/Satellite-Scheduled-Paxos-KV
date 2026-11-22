@@ -13,6 +13,10 @@ std::ostream& operator<<(std::ostream& os, NodeSet set) {
   return os << '}';
 }
 
+QuorumPolicy::QuorumPolicy(const Schedule& schedule) {
+  for (const Window& window : schedule.windows()) owners_.push_back(window.owner);
+}
+
 bool MajorityPolicy::isPrepareQuorum(Ballot, NodeSet promised) const {
   return promised.size() > kNumNodes / 2;
 }

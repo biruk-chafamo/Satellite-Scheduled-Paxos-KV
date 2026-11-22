@@ -1,6 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <functional>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -9,6 +8,7 @@
 #include "check/linearizability.h"
 #include "kv/cluster.h"
 #include "kv/workload.h"
+#include "policies.h"
 #include "sim/random.h"
 
 namespace orbitkv {
@@ -16,15 +16,6 @@ namespace {
 
 constexpr int kSeedsPerShard = 15;
 constexpr int kShards = 16;
-
-struct NamedPolicy {
-  const char* name;
-  std::function<std::shared_ptr<const QuorumPolicy>(const Schedule&)> make;
-};
-
-void PrintTo(const NamedPolicy& policy, std::ostream* os) {
-  *os << policy.name;
-}
 
 class KvLinearizability : public ::testing::TestWithParam<std::tuple<NamedPolicy, int>> {};
 
@@ -75,14 +66,9 @@ TEST_P(KvLinearizability, HistoriesAreLinearizable) {
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, KvLinearizability,
-                         ::testing::Combine(::testing::Values(NamedPolicy{
-                                                "Majority",
-                                                [](const Schedule&) {
-                                                  return std::make_shared<MajorityPolicy>();
-                                                }}),
-                                            ::testing::Range(0, kShards)),
+                         ::testing::Combine(safePolicies(), ::testing::Range(0, kShards)),
                          [](const auto& info) {
-                           return std::string(std::get<0>(info.param).name) + "_" +
+                           return std::get<0>(info.param).name + "_" +
                                   std::to_string(std::get<1>(info.param));
                          });
 

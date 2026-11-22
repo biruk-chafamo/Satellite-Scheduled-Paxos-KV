@@ -12,7 +12,7 @@ const Op kY = putOp(101, 1, "y");
 
 class ProposerTest : public ::testing::Test {
  protected:
-  MajorityPolicy policy;
+  MajorityPolicy policy{Schedule::ring(10, 1000)};
 };
 
 TEST_F(ProposerTest, OneProposerDecidesItsOpInTwoRoundTrips) {

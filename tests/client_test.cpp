@@ -13,7 +13,7 @@ namespace orbitkv {
 namespace {
 
 std::shared_ptr<const QuorumPolicy> majority() {
-  return std::make_shared<MajorityPolicy>();
+  return std::make_shared<MajorityPolicy>(Schedule::ring(20, 1000));
 }
 
 TEST(Client, RunsQueuedOpsInOrder) {

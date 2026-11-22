@@ -17,8 +17,9 @@ constexpr NodeId kBob = kFirstClientId + 1;
 class ReplicaTest : public ::testing::Test {
  protected:
   void build(ClusterConfig config = {}) {
-    cluster = std::make_unique<Cluster>(Schedule::ring(10, 1000),
-                                        std::make_shared<MajorityPolicy>(), std::move(config));
+    const Schedule schedule = Schedule::ring(10, 1000);
+    cluster = std::make_unique<Cluster>(schedule, std::make_shared<MajorityPolicy>(schedule),
+                                        std::move(config));
     for (NodeId c : {kAlice, kBob}) {
       cluster->network().attach(c, [this](NodeId, const Message& m) { inbox.push_back(m); });
     }

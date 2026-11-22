@@ -45,7 +45,7 @@ TEST(Learner, AnswersCatchUpInBatches) {
 }
 
 TEST(LearnerCluster, AllLiveNodesLearnTheSameOp) {
-  const MajorityPolicy policy;
+  const MajorityPolicy policy(Schedule::ring(10, 1000));
   PaxosHarness h(policy, 1);
   h.propose(0, 0, putOp(100, 1, "x"));
   h.loop.runUntil(60);  // Broadcast alone, before any catch-up round.
@@ -56,7 +56,7 @@ TEST(LearnerCluster, AllLiveNodesLearnTheSameOp) {
 }
 
 TEST(LearnerCluster, RestartedNodeFillsGaps) {
-  const MajorityPolicy policy;
+  const MajorityPolicy policy(Schedule::ring(10, 1000));
   PaxosHarness h(policy, 1);
   const auto decide = [&](Slot slot) {
     h.propose(slot, 0, putOp(100, slot, std::to_string(slot)));
@@ -73,7 +73,7 @@ TEST(LearnerCluster, RestartedNodeFillsGaps) {
 }
 
 TEST(LearnerCluster, LostBroadcastsAreRecoveredUnderDrops) {
-  const MajorityPolicy policy;
+  const MajorityPolicy policy(Schedule::ring(10, 1000));
   for (std::uint64_t seed = 0; seed < 20; ++seed) {
     PaxosHarness h(policy, seed, {.baseDelay = 5, .perHopDelay = 5, .dropProbability = 0.4});
     for (Slot s = 0; s < 10; ++s) h.propose(s, s % 5, putOp(100, s, "v"));
