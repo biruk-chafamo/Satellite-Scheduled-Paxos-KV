@@ -23,6 +23,8 @@ add_library(orbitkv_warnings INTERFACE)
 target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 
 add_library(orbitkv STATIC
+  src/check/history.cpp
+  src/check/linearizability.cpp
   src/kv/client.cpp
   src/kv/cluster.cpp
   src/kv/replica.cpp
@@ -78,3 +80,5 @@ orbitkv_test(paxos_agreement_test tests/randomized/paxos_agreement_test.cpp)
 orbitkv_test(state_machine_test tests/state_machine_test.cpp)
 orbitkv_test(replica_test tests/replica_test.cpp)
 orbitkv_test(client_test tests/client_test.cpp)
+orbitkv_test(linearizability_test tests/linearizability_test.cpp)
+orbitkv_test(kv_linearizability_test tests/randomized/kv_linearizability_test.cpp)

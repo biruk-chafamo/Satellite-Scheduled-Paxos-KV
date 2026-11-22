@@ -82,6 +82,10 @@ struct NamedPolicy {
   std::function<std::unique_ptr<QuorumPolicy>()> make;
 };
 
+void PrintTo(const NamedPolicy& policy, std::ostream* os) {
+  *os << policy.name;
+}
+
 class PaxosAgreement : public ::testing::TestWithParam<std::tuple<NamedPolicy, int>> {};
 
 TEST_P(PaxosAgreement, AtMostOneProposedOpPerSlot) {
