@@ -87,4 +87,28 @@ class StaticFlexiblePolicy : public QuorumPolicy {
   NodeSet acceptTargets(Ballot) const override { return NodeSet::all(); }
 };
 
+// Quorums that follow the orbit. In a window owned by s the accept quorum is exactly s and its
+// ring successor, so a write only needs the nearest neighbour. The prepare quorum is the
+// smallest set that contains s and a member of every pair earlier windows could have used. Once
+// all five pairs have appeared that is {s, s-1, s+2}. Every listed member is required.
+class ScheduledPolicy : public QuorumPolicy {
+ public:
+  explicit ScheduledPolicy(const Schedule& schedule);
+  std::string name() const override { return "scheduled"; }
+  bool isPrepareQuorum(Ballot ballot, NodeSet promised) const override {
+    return promised.includes(prepareQuorum(ballot.window));
+  }
+  bool isAcceptQuorum(Ballot ballot, NodeSet accepted) const override {
+    return accepted.includes(acceptQuorum(ballot.window));
+  }
+  NodeSet acceptTargets(Ballot ballot) const override { return acceptQuorum(ballot.window); }
+
+  NodeSet prepareQuorum(WindowId window) const { return prepareQuorums_.at(window); }
+  NodeSet acceptQuorum(WindowId window) const { return acceptQuorums_.at(window); }
+
+ private:
+  std::vector<NodeSet> prepareQuorums_;
+  std::vector<NodeSet> acceptQuorums_;
+};
+
 }  // namespace orbitkv

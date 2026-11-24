@@ -29,7 +29,8 @@ NamedPolicy namedPolicy(std::string name) {
 
 inline auto safePolicies() {
   return ::testing::Values(namedPolicy<MajorityPolicy>("Majority"),
-                           namedPolicy<StaticFlexiblePolicy>("StaticFlexible"));
+                           namedPolicy<StaticFlexiblePolicy>("StaticFlexible"),
+                           namedPolicy<ScheduledPolicy>("Scheduled"));
 }
 
 }  // namespace orbitkv

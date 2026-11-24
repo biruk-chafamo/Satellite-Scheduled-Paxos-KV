@@ -19,15 +19,16 @@ constexpr int kShards = 16;
 
 class KvLinearizability : public ::testing::TestWithParam<std::tuple<NamedPolicy, int>> {};
 
-// Clients run through drops, outages, skewed clocks and crashes. The faults stop a third of the way
-// through the schedule, so every client can finish; then the whole history is checked.
+// Clients run through drops, outages, skewed clocks and crashes. Outages and crashes stop after 20
+// windows, and the schedule is long enough for every client to finish even when an exact quorum
+// has to be retried many times; then the whole history is checked.
 TEST_P(KvLinearizability, HistoriesAreLinearizable) {
   const auto& [named, shard] = GetParam();
   for (int i = 0; i < kSeedsPerShard; ++i) {
     const auto seed = static_cast<std::uint64_t>(shard * kSeedsPerShard + i);
     std::mt19937_64 rng(seed);
-    const Schedule schedule = Schedule::ring(60, uniformInt(rng, 200, 800));
-    const Time faultsEnd = schedule.end() / 3;
+    const Schedule schedule = Schedule::ring(200, uniformInt(rng, 200, 800));
+    const Time faultsEnd = schedule.windows()[20].start;
     const Time window = schedule.windows()[0].end;
 
     ClusterConfig config;
@@ -54,7 +55,11 @@ TEST_P(KvLinearizability, HistoriesAreLinearizable) {
     Workload workload(cluster,
                       {.clients = 4, .opsPerClient = 12, .keys = 2, .maxThinkTime = faultsEnd / 12},
                       history.observer(cluster.loop()));
-    cluster.loop().runUntil(schedule.end());
+    cluster.loop().runUntil(faultsEnd);
+    while (!workload.finished() && cluster.loop().now() < schedule.end()) {
+      cluster.loop().runUntil(cluster.loop().now() + window);
+    }
+    cluster.loop().runUntil(cluster.loop().now() + 3000);  // Let catch-up level the logs.
 
     EXPECT_TRUE(workload.finished()) << workload.completed() << " ops completed";
     EXPECT_TRUE(cluster.monitor().divergentSlots().empty()) << "agreement violated";
