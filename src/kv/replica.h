@@ -42,7 +42,8 @@ class Replica {
     std::function<void(const Op&, const ProposalStats&)> onProposalEnded;
   };
 
-  // Everything passed by reference must outlive the replica.
+  // Everything passed by reference must outlive the replica. Throws UnsafePolicyError if the
+  // policy's quorums do not overlap.
   Replica(NodeId self, const Schedule& schedule, const QuorumPolicy& policy, EventLoop& loop,
           Network& network, ReplicaStorage& storage, Hooks hooks, ReplicaConfig config = {});
   ~Replica();

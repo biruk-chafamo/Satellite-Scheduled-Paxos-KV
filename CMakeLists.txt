@@ -25,6 +25,7 @@ target_compile_options(orbitkv_warnings INTERFACE -Wall -Wextra -Werror)
 add_library(orbitkv STATIC
   src/check/history.cpp
   src/check/linearizability.cpp
+  src/check/overlap.cpp
   src/kv/client.cpp
   src/kv/cluster.cpp
   src/kv/replica.cpp
@@ -83,3 +84,4 @@ orbitkv_test(client_test tests/client_test.cpp)
 orbitkv_test(linearizability_test tests/linearizability_test.cpp)
 orbitkv_test(kv_linearizability_test tests/randomized/kv_linearizability_test.cpp)
 orbitkv_test(scheduled_quorum_test tests/scheduled_quorum_test.cpp)
+orbitkv_test(overlap_test tests/overlap_test.cpp)
