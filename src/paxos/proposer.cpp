@@ -123,7 +123,11 @@ void Proposer::retryIfHopeless() {
 
 void Proposer::onTimeout() {
   stats_.unansweredWait += loop_.now() - phaseStart_;
-  retryAfter(0);
+  if (phase_ == Phase::kPrepare && policy_.isPrepareQuorumAfterTimeout(ballot_, replied_)) {
+    beginAccept();
+  } else {
+    retryAfter(0);
+  }
 }
 
 void Proposer::retryAfter(Time delay) {

@@ -80,6 +80,15 @@ TEST(OverlapVerifier, RejectsQuorumsThatMissAnEarlierPair) {
   EXPECT_FALSE(overlapsByDefinition(policy, 2));
 }
 
+TEST(OverlapVerifier, RejectsTheUnsafeFallback) {
+  const UnsafeFallbackPolicy policy(Schedule::ring(10, 1000));
+  const auto violation = findOverlapViolation(policy);
+  ASSERT_TRUE(violation);
+  EXPECT_EQ(violation->prepare, (NodeSet{2, 3, 4}));
+  EXPECT_EQ(violation->accept, (NodeSet{0, 1}));
+  EXPECT_THROW(requireOverlap(policy), UnsafePolicyError);
+}
+
 TEST(OverlapVerifier, ComparesAttemptsWithinOneWindow) {
   const ForgetsOwnWindow policy(Schedule::ring(1, 1000));
   const auto violation = findOverlapViolation(policy);

@@ -21,7 +21,7 @@ Replica::Replica(NodeId self, const Schedule& schedule, const QuorumPolicy& poli
       learner_(
           self, storage.log, loop, [this](NodeId to, const Message& m) { send(to, m); },
           config.learner) {
-  requireOverlap(policy_);
+  if (!config_.allowUnsafePolicy) requireOverlap(policy_);
   applyDecided();
   network_.attach(self_, [this](NodeId from, const Message& m) { receive(from, m); });
   learner_.start();

@@ -62,6 +62,10 @@ bool MajorityPolicy::isAcceptQuorum(Ballot, NodeSet accepted) const {
   return accepted.size() > kNumNodes / 2;
 }
 
+bool UnsafeFallbackPolicy::isPrepareQuorumAfterTimeout(Ballot ballot, NodeSet promised) const {
+  return isPrepareQuorum(ballot, promised) || promised.size() > kNumNodes / 2;
+}
+
 ScheduledPolicy::ScheduledPolicy(const Schedule& schedule) : QuorumPolicy(schedule) {
   std::vector<NodeSet> earlierPairs;
   for (const Window& window : schedule.windows()) {

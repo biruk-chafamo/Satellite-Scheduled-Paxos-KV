@@ -66,6 +66,8 @@ RunResult runChaos(const QuorumPolicy& policy, std::uint64_t seed) {
     result.proposed.insert(op.value);
     h.loop.at(healed, [&h, slot, op] { h.propose(slot, kWindows, op); });
   }
+  h.loop.runUntil(healed);
+  h.stopWhenKnown = true;
   h.loop.runUntil(healed + 5000);
 
   for (const auto& d : h.decisions) result.monitor.record(d.slot, d.op);

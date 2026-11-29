@@ -42,7 +42,7 @@ class PaxosHarness {
                   decisions.push_back({id, slot, d});
                   nodes_[id].learner->record(slot, d);
                 },
-            .mayRetry = {},
+            .mayRetry = [this, id, slot] { return !stopWhenKnown || !log(id).contains(slot); },
             .onAbandoned = {}},
         // Two hops is the farthest any node is; a shorter timeout could never hear from everyone.
         ProposerConfig{.phaseTimeout = 2 * net.delay(0, 2) + 20, .maxBackoff = 30});
@@ -69,6 +69,9 @@ class PaxosHarness {
   EventLoop loop;
   Network net;
   std::vector<Decision> decisions;
+  // Real replicas drop a proposal once they know the slot's outcome. Off by default, so that
+  // proposers keep fighting over decided slots and stress agreement.
+  bool stopWhenKnown = false;
 
  private:
   struct Node {

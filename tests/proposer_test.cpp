@@ -31,6 +31,7 @@ TEST_F(ProposerTest, OneProposerDecidesItsOpInTwoRoundTrips) {
 TEST_F(ProposerTest, DuellingProposersAgree) {
   for (std::uint64_t seed = 0; seed < 50; ++seed) {
     PaxosHarness h(policy, seed);
+    h.stopWhenKnown = true;
     h.propose(0, 0, kX);
     h.loop.runUntil(static_cast<Time>(seed % 40));
     h.propose(0, 1, kY);
@@ -118,6 +119,7 @@ TEST_F(ProposerTest, BallotsAreNotReusedAfterARestart) {
 TEST_F(ProposerTest, DecidesUnderMessageDrops) {
   for (std::uint64_t seed = 0; seed < 100; ++seed) {
     PaxosHarness h(policy, seed, {.baseDelay = 5, .perHopDelay = 5, .dropProbability = 0.3});
+    h.stopWhenKnown = true;
     h.propose(0, 0, kX);
     h.propose(0, 1, kY);
     h.loop.runUntil(20000);

@@ -28,6 +28,8 @@ struct ReplicaStorage {
 struct ReplicaConfig {
   ProposerConfig proposer;
   LearnerConfig learner;
+  // Skips the overlap check at startup. Only for demonstrating what goes wrong without it.
+  bool allowUnsafePolicy = false;
 };
 
 // One satellite: acceptor, learner, state machine and, while it owns the window by its own
@@ -43,7 +45,7 @@ class Replica {
   };
 
   // Everything passed by reference must outlive the replica. Throws UnsafePolicyError if the
-  // policy's quorums do not overlap.
+  // policy's quorums do not overlap, unless the config allows it.
   Replica(NodeId self, const Schedule& schedule, const QuorumPolicy& policy, EventLoop& loop,
           Network& network, ReplicaStorage& storage, Hooks hooks, ReplicaConfig config = {});
   ~Replica();

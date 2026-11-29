@@ -56,6 +56,12 @@ class QuorumPolicy {
   virtual std::string name() const = 0;
   virtual bool isPrepareQuorum(Ballot ballot, NodeSet promised) const = 0;
   virtual bool isAcceptQuorum(Ballot ballot, NodeSet accepted) const = 0;
+  // Which promises are enough once the phase has timed out. The answer is the same as before
+  // the timeout for every correct policy; this exists so that UnsafeFallbackPolicy can be
+  // expressed, and the overlap verifier checks it like any other prepare quorum.
+  virtual bool isPrepareQuorumAfterTimeout(Ballot ballot, NodeSet promised) const {
+    return isPrepareQuorum(ballot, promised);
+  }
   // Who is asked to accept. Prepare always goes to every node.
   virtual NodeSet acceptTargets(Ballot ballot) const = 0;
   // The owner of the ballot's window, and the only node allowed to use the ballot. This is what
@@ -109,6 +115,17 @@ class ScheduledPolicy : public QuorumPolicy {
  private:
   std::vector<NodeSet> prepareQuorums_;
   std::vector<NodeSet> acceptQuorums_;
+};
+
+// DELIBERATELY WRONG. Uses the scheduled quorums, but when a listed member does not answer it
+// settles for any majority of promises. That looks harmless and helps availability, but a
+// majority can miss an earlier pair entirely: {2, 3, 4} never hears what {0, 1} accepted.
+// Replicas refuse it unless told otherwise.
+class UnsafeFallbackPolicy : public ScheduledPolicy {
+ public:
+  using ScheduledPolicy::ScheduledPolicy;
+  std::string name() const override { return "unsafe-fallback"; }
+  bool isPrepareQuorumAfterTimeout(Ballot ballot, NodeSet promised) const override;
 };
 
 }  // namespace orbitkv

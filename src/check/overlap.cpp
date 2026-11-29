@@ -32,9 +32,13 @@ std::optional<OverlapViolation> findOverlapViolation(const QuorumPolicy& policy,
       const Ballot ballot{window, attempt};
       for (std::uint32_t p = 0; p < kNumNodeSets; ++p) {
         const std::uint32_t missed = disjoint[p] & acceptSeen;
-        if (missed == 0 || !policy.isPrepareQuorum(ballot, NodeSet::fromBits(p))) continue;
+        const NodeSet prepare = NodeSet::fromBits(p);
+        if (missed == 0 || !(policy.isPrepareQuorum(ballot, prepare) ||
+                             policy.isPrepareQuorumAfterTimeout(ballot, prepare))) {
+          continue;
+        }
         const auto a = static_cast<std::uint32_t>(std::countr_zero(missed));
-        return OverlapViolation{ballot, NodeSet::fromBits(p), firstBallot[a], NodeSet::fromBits(a)};
+        return OverlapViolation{ballot, prepare, firstBallot[a], NodeSet::fromBits(a)};
       }
       for (std::uint32_t a = 0; a < kNumNodeSets; ++a) {
         if ((acceptSeen >> a & 1u) != 0 || !policy.isAcceptQuorum(ballot, NodeSet::fromBits(a))) {
