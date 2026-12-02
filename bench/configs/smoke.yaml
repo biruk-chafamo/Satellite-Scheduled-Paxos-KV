@@ -1,0 +1,17 @@
+# Every policy and every kind of fault, small enough for CI.
+policies: [majority, flexible, scheduled, unsafe-fallback]
+error_rate: [0, 0.3]
+hop_delay_ms: 5
+seeds: 1-2
+windows: 20
+window_ms: 500
+clients: 3
+ops_per_client: 10
+keys: 3
+write_fraction: 0.7
+max_think_ms: 100
+base_delay_ms: 5
+drop_rate: [0, 0.05]
+max_skew_ms: 250
+max_late_ms: 250
+max_outage_ms: 1000

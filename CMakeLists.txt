@@ -87,3 +87,12 @@ orbitkv_test(scheduled_quorum_test tests/scheduled_quorum_test.cpp)
 orbitkv_test(overlap_test tests/overlap_test.cpp)
 orbitkv_test(fallback_test tests/scenarios/fallback_test.cpp)
 orbitkv_test(schedule_error_test tests/scenarios/schedule_error_test.cpp)
+
+add_executable(orbitkv_bench bench/runner.cpp)
+target_link_libraries(orbitkv_bench PRIVATE orbitkv orbitkv_warnings)
+add_test(NAME bench_smoke
+         COMMAND orbitkv_bench ${CMAKE_CURRENT_SOURCE_DIR}/bench/configs/smoke.yaml smoke.csv)
+foreach(config latency messages divergence waiting)
+  add_test(NAME bench_config_${config}
+           COMMAND orbitkv_bench --check ${CMAKE_CURRENT_SOURCE_DIR}/bench/configs/${config}.yaml)
+endforeach()

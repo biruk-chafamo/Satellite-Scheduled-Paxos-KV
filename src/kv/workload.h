@@ -14,6 +14,7 @@ struct WorkloadConfig {
   int keys = 3;
   double writeFraction = 0.7;  // Split evenly between Put and Append; the rest are Gets.
   Time maxThinkTime = 100;     // Pause between a client's ops, uniform from 0.
+  ClientConfig client = {};
 };
 
 // Closed-loop clients issuing random ops from the cluster's seeded generator. Written values

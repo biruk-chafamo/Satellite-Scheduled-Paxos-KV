@@ -11,7 +11,8 @@ Workload::Workload(Cluster& cluster, WorkloadConfig config, Client::Observer obs
     : cluster_(cluster), config_(config) {
   for (int c = 0; c < config_.clients; ++c) {
     clients_.push_back(std::make_unique<Client>(kFirstClientId + c, cluster.schedule(),
-                                                cluster.loop(), cluster.network(), observer));
+                                                cluster.loop(), cluster.network(), observer,
+                                                config_.client));
     issue(*clients_.back(), config_.opsPerClient);
   }
 }

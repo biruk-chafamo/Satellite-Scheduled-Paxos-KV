@@ -1,0 +1,17 @@
+# Prepare and Accept messages needed per write.
+policies: [majority, flexible, scheduled]
+error_rate: [0, 0.1, 0.2, 0.3, 0.4, 0.5]
+hop_delay_ms: 5
+seeds: 1-40
+windows: 90
+window_ms: 1000
+clients: 4
+ops_per_client: 50
+keys: 5
+write_fraction: 0.7
+max_think_ms: 200
+base_delay_ms: 5
+drop_rate: 0
+max_skew_ms: 500
+max_late_ms: 500
+max_outage_ms: 3000
