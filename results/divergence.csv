@@ -1,0 +1,13 @@
+policy,error_rate,runs,divergent_runs,divergent_slots
+scheduled,0.0,300,0,0
+scheduled,0.1,300,0,0
+scheduled,0.2,300,0,0
+scheduled,0.3,300,0,0
+scheduled,0.4,300,0,0
+scheduled,0.5,300,0,0
+unsafe-fallback,0.0,300,0,0
+unsafe-fallback,0.1,300,12,30
+unsafe-fallback,0.2,300,14,40
+unsafe-fallback,0.3,300,17,42
+unsafe-fallback,0.4,300,16,37
+unsafe-fallback,0.5,300,38,69
